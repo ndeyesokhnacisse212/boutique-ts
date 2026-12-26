@@ -1,0 +1,11 @@
+## Partie 2
+
+La boutique permet de :
+- voir un message quand le panier est vide et vider le panier ;
+- respecter le stock de chaque produit ;
+- changer les quantités avec les boutons + et - ;
+- trier le catalogue par prix ou par nom ;
+- calculer la remise et la livraison (offerte dès 30 000 F après remise) ;
+- garder le panier après le rechargement de la page.
+
+Code promo pour tester : `TERANGA10` (10 % de remise).
