@@ -3,7 +3,7 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import { formatPrix, trierProduits, estTri } from "./outils.ts";
-import { ajouterAuPanier, nombreArticles, retirerDuPanier, totalPanier, quantiteDans, changerQuantite } from "./panier.ts";
+import { ajouterAuPanier, nombreArticles, retirerDuPanier, quantiteDans, changerQuantite, codeValide, resumeCommande, CODE_PROMO } from "./panier.ts";
 import type { LignePanier, Produit, Tri } from "./types.ts";
 
 // 1. Récupérer les éléments de la page. querySelector peut renvoyer null : on vérifie une fois pour toutes.
@@ -27,10 +27,19 @@ const boutonVider = trouver<HTMLButtonElement>("#vider-panier");
 
 const choixTri = trouver<HTMLSelectElement>("#tri");
 
+const formPromo = trouver<HTMLFormElement>("#form-promo");
+const champPromo = trouver<HTMLInputElement>("#code-promo");
+const messagePromo = trouver<HTMLParagraphElement>("#message-promo");
+const zoneSousTotal = trouver<HTMLSpanElement>("#sous-total");
+const zoneRemise = trouver<HTMLSpanElement>("#remise");
+const zoneLivraison = trouver<HTMLSpanElement>("#livraison");
+
 // 2. L'état de l'application : le contenu du panier
 let panier: LignePanier[] = [];
 
 let tri: Tri = "aucun"
+
+let codeApplique = "";
 
 // 3. Le catalogue
 function creerCarte(produit: Produit): HTMLElement {
@@ -132,7 +141,11 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 
 function afficherPanier(): void {
   listePanier.replaceChildren(...panier.map(creerLignePanier));
-  zoneTotal.textContent = formatPrix(totalPanier(panier));
+  const resume = resumeCommande(panier, codeApplique);
+  zoneSousTotal.textContent = formatPrix(resume.sousTotal);
+  zoneRemise.textContent = formatPrix(resume.remise);
+  zoneLivraison.textContent = resume.livraison === 0 ? "Offerte" : formatPrix(resume.livraison);
+  zoneTotal.textContent = formatPrix(resume.total);
   compteur.textContent = String(nombreArticles(panier));
 
   const estVide = panier.length == 0;
@@ -160,6 +173,18 @@ choixTri.addEventListener("change", () => {
     tri = valeur;
     afficherCatalogue();
   }
+});
+
+formPromo.addEventListener("submit", (event) => {
+  event.preventDefault(); // la page ne se recharge pas
+  if (codeValide(champPromo.value)) {
+    codeApplique = champPromo.value;
+    messagePromo.textContent = `Code ${CODE_PROMO} appliqué : 10 % de remise.`;
+  } else {
+    codeApplique = "";
+    messagePromo.textContent = "Code inconnu.";
+  }
+  afficherPanier();
 });
 
 afficherCatalogue();
